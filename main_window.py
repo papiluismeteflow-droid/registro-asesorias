@@ -9,7 +9,7 @@ from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QFont
 
 from models import empty_record, normalize_record, ETAPAS_CRM, ETAPA_IDS
-from storage import load_records, save_records
+from storage import load_records, save_record, delete_record
 from view_directorio import DirectorioView
 from view_ficha import FichaView
 from view_mapa_deudas import MapaView
@@ -175,6 +175,13 @@ class MainWindow(QMainWindow):
         new_btn.clicked.connect(self._new_record)
         act_ly.addWidget(new_btn)
 
+        self._refresh_btn = QPushButton('↻  ACTUALIZAR')
+        self._refresh_btn.setObjectName('ghostBtn')
+        self._refresh_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._refresh_btn.setFixedHeight(34)
+        self._refresh_btn.clicked.connect(self._load_data)
+        act_ly.addWidget(self._refresh_btn)
+
         self._search = QLineEdit()
         self._search.setObjectName('searchField')
         self._search.setPlaceholderText('Buscar cliente...')
@@ -330,7 +337,7 @@ class MainWindow(QMainWindow):
             self.records[idx] = record
         else:
             self.records.insert(0, record)
-        save_records(self.records)
+        save_record(record)
         self._update_header_info()
         self._refresh_sidebar()
         self._view_dir.refresh(self.records, self.current.get('id', ''))
@@ -354,7 +361,7 @@ class MainWindow(QMainWindow):
         if reply != QMessageBox.StandardButton.Yes:
             return
         self.records = [r for r in self.records if r['id'] != record_id]
-        save_records(self.records)
+        delete_record(record_id)
         if self.current.get('id') == record_id:
             self.current = empty_record()
             self._has_active_record = False
@@ -364,12 +371,15 @@ class MainWindow(QMainWindow):
         self._view_dir.refresh(self.records, self.current.get('id', ''))
 
     def _change_etapa(self, record_id: str, etapa: str):
+        modified = None
         for r in self.records:
             if r['id'] == record_id:
                 r['estadoCliente'] = etapa
+                modified = r
         if self.current.get('id') == record_id:
             self.current['estadoCliente'] = etapa
-        save_records(self.records)
+        if modified:
+            save_record(modified)
         self._refresh_sidebar()
         self._view_dir.refresh(self.records, self.current.get('id', ''))
 

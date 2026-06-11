@@ -1,28 +1,34 @@
-import json
-from pathlib import Path
-from PyQt6.QtCore import QStandardPaths
+from supabase import create_client
+from config import SUPABASE_URL as _URL, SUPABASE_KEY as _KEY
+
+_client = None
 
 
-def get_data_path() -> Path:
-    loc = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
-    d = Path(loc)
-    d.mkdir(parents=True, exist_ok=True)
-    return d / 'data.json'
+def _db():
+    global _client
+    if _client is None:
+        _client = create_client(_URL, _KEY)
+    return _client
 
 
 def load_records() -> list:
-    p = get_data_path()
-    if not p.exists():
-        return []
     try:
-        with open(p, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-        return data if isinstance(data, list) else []
-    except Exception:
+        res = _db().table('clientes').select('data').order('created_at', desc=True).execute()
+        return [row['data'] for row in res.data]
+    except Exception as e:
+        print(f'[storage] load error: {e}')
         return []
 
 
-def save_records(records: list) -> None:
-    p = get_data_path()
-    with open(p, 'w', encoding='utf-8') as f:
-        json.dump(records, f, ensure_ascii=False, indent=2)
+def save_record(record: dict) -> None:
+    try:
+        _db().table('clientes').upsert({'id': record['id'], 'data': record}).execute()
+    except Exception as e:
+        print(f'[storage] save error: {e}')
+
+
+def delete_record(record_id: str) -> None:
+    try:
+        _db().table('clientes').delete().eq('id', record_id).execute()
+    except Exception as e:
+        print(f'[storage] delete error: {e}')

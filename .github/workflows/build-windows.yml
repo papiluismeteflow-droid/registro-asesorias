@@ -19,7 +19,13 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar dependencias
-        run: pip install PyQt6 pyinstaller
+        run: pip install -r requirements.txt
+
+      - name: Crear config.py desde secretos
+        run: |
+          echo "SUPABASE_URL = '${{ secrets.SUPABASE_URL }}'" > config.py
+          echo "SUPABASE_KEY = '${{ secrets.SUPABASE_KEY }}'" >> config.py
+        shell: bash
 
       - name: Compilar EXE
         run: >
@@ -28,6 +34,8 @@ jobs:
           --clean
           --windowed
           --onefile
+          --collect-all supabase
+          --collect-all httpx
           --name "RegistroAsesorias"
           app.py
 
