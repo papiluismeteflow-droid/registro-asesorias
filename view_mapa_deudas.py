@@ -19,25 +19,58 @@ COLS = ['Acreedor', 'Tipo', 'Saldo Capital', 'Tasa %', 'Cuota Mínima',
 COL_WIDTHS = [150, 160, 120, 80, 120, 80, 155, 130, 90, 40]
 
 
-class MapaView(QScrollArea):
+class MapaView(QWidget):
     record_save = pyqtSignal(dict)
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWidgetResizable(True)
         self._record: dict = empty_record()
         self._deudas: list = []
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         root = QWidget()
         root.setStyleSheet(f'background: {styles.BG_DARKEST};')
         self._root_ly = QVBoxLayout(root)
-        self._root_ly.setContentsMargins(32, 28, 32, 28)
+        self._root_ly.setContentsMargins(32, 28, 32, 16)
         self._root_ly.setSpacing(20)
-        self.setWidget(root)
+        scroll.setWidget(root)
+        outer.addWidget(scroll, 1)
+
+        # Fixed footer — always visible
+        footer = QFrame()
+        footer.setStyleSheet(
+            f'QFrame {{ background: {styles.BG_DARK}; border-top: 2px solid {styles.ACCENT}; }}'
+        )
+        footer.setFixedHeight(72)
+        footer_ly = QHBoxLayout(footer)
+        footer_ly.setContentsMargins(32, 14, 32, 14)
+
+        add_lnk = QPushButton('+ Agregar otra deuda')
+        add_lnk.setObjectName('ghostBtn')
+        add_lnk.setCursor(Qt.CursorShape.PointingHandCursor)
+        add_lnk.clicked.connect(self._add_deuda)
+
+        self._save_btn = QPushButton('GUARDAR CLIENTE')
+        self._save_btn.setObjectName('primaryBtn')
+        self._save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._save_btn.setFixedHeight(44)
+        self._save_btn.setMinimumWidth(220)
+        self._save_btn.clicked.connect(self._on_save)
+
+        footer_ly.addWidget(add_lnk)
+        footer_ly.addStretch()
+        footer_ly.addWidget(self._save_btn)
+        outer.addWidget(footer)
 
         self._build_panel()
         self._build_table_section()
-        self._build_footer()
         self._root_ly.addStretch()
 
     # ── Panel de Control ──────────────────────────────────────────────────────
@@ -200,24 +233,6 @@ class MapaView(QScrollArea):
         tf_ly.addWidget(self._totals_bar)
         self._totals_bar.setVisible(False)
         self._root_ly.addWidget(table_frame)
-
-    def _build_footer(self):
-        row = QHBoxLayout()
-        add_lnk = QPushButton('+ Agregar otra deuda')
-        add_lnk.setObjectName('ghostBtn')
-        add_lnk.setCursor(Qt.CursorShape.PointingHandCursor)
-        add_lnk.clicked.connect(self._add_deuda)
-
-        self._save_btn = QPushButton('GUARDAR REGISTRO')
-        self._save_btn.setObjectName('primaryBtn')
-        self._save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._save_btn.setFixedHeight(44)
-        self._save_btn.clicked.connect(self._on_save)
-
-        row.addWidget(add_lnk)
-        row.addStretch()
-        row.addWidget(self._save_btn)
-        self._root_ly.addLayout(row)
 
     # ── Populate ──────────────────────────────────────────────────────────────
 
@@ -457,5 +472,5 @@ class MapaView(QScrollArea):
 
     def _reset_save_btn(self):
         self._save_btn.setObjectName('primaryBtn')
-        self._save_btn.setText('GUARDAR REGISTRO')
+        self._save_btn.setText('GUARDAR CLIENTE')
         self._save_btn.setStyle(self._save_btn.style())

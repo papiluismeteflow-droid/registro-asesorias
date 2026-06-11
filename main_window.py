@@ -78,6 +78,7 @@ class MainWindow(QMainWindow):
         self.current: dict = empty_record()
         self._active_view: str = 'directorio'
         self._sidebar_visible: bool = True
+        self._has_active_record: bool = False
 
         self._build_ui()
         self._load_data()
@@ -275,12 +276,9 @@ class MainWindow(QMainWindow):
     # ── Navigation ────────────────────────────────────────────────────────────
 
     def _switch_view(self, view: str):
-        # Only allow ficha/mapa/proceso if a record is loaded
-        if view in ('ficha', 'mapa', 'proceso'):
-            if self.current.get('id') not in [r['id'] for r in self.records]:
-                if not self.current.get('nombre'):
-                    self._switch_view('directorio')
-                    return
+        if view in ('ficha', 'mapa', 'proceso') and not self._has_active_record:
+            self._switch_view('directorio')
+            return
 
         self._active_view = view
         idx = VIEWS.index(view)
@@ -304,6 +302,7 @@ class MainWindow(QMainWindow):
 
     def _new_record(self):
         self.current = empty_record()
+        self._has_active_record = True
         self._update_header_info()
         self._view_ficha.load_record(self.current)
         self._view_mapa.load_record(self.current)
@@ -316,6 +315,7 @@ class MainWindow(QMainWindow):
         if not r:
             return
         self.current = dict(r)
+        self._has_active_record = True
         self._update_header_info()
         self._view_ficha.load_record(self.current)
         self._view_mapa.load_record(self.current)
@@ -357,6 +357,7 @@ class MainWindow(QMainWindow):
         save_records(self.records)
         if self.current.get('id') == record_id:
             self.current = empty_record()
+            self._has_active_record = False
             self._update_header_info()
             self._switch_view('directorio')
         self._refresh_sidebar()

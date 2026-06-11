@@ -11,22 +11,51 @@ from widgets import ToggleGroup, make_section_title, make_field_label, Card
 import styles
 
 
-class FichaView(QScrollArea):
+class FichaView(QWidget):
     """Three-column form for client data."""
     record_save = pyqtSignal(dict)
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWidgetResizable(True)
         self._record: dict = empty_record()
-        self._save_timer = None
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        # Scrollable form area
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         root = QWidget()
         root.setStyleSheet(f'background: {styles.BG_DARKEST};')
         self._ly = QVBoxLayout(root)
-        self._ly.setContentsMargins(32, 28, 32, 28)
+        self._ly.setContentsMargins(32, 28, 32, 16)
         self._ly.setSpacing(24)
-        self.setWidget(root)
+        scroll.setWidget(root)
+        outer.addWidget(scroll, 1)
+
+        # Fixed footer — always visible
+        footer = QFrame()
+        footer.setStyleSheet(
+            f'QFrame {{ background: {styles.BG_DARK}; border-top: 2px solid {styles.ACCENT}; }}'
+        )
+        footer.setFixedHeight(72)
+        footer_ly = QHBoxLayout(footer)
+        footer_ly.setContentsMargins(32, 14, 32, 14)
+
+        self._save_btn = QPushButton('GUARDAR CLIENTE')
+        self._save_btn.setObjectName('primaryBtn')
+        self._save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._save_btn.setFixedHeight(44)
+        self._save_btn.setMinimumWidth(220)
+        self._save_btn.clicked.connect(self._on_save)
+
+        footer_ly.addStretch()
+        footer_ly.addWidget(self._save_btn)
+        footer_ly.addStretch()
+        outer.addWidget(footer)
 
         self._build()
 
@@ -45,17 +74,6 @@ class FichaView(QScrollArea):
         grid.addWidget(self._col_legal(),      1)
 
         self._ly.addWidget(grid_w)
-
-        # Save button row
-        btn_row = QHBoxLayout()
-        btn_row.addStretch()
-        self._save_btn = QPushButton('GUARDAR REGISTRO')
-        self._save_btn.setObjectName('primaryBtn')
-        self._save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._save_btn.setFixedHeight(44)
-        self._save_btn.clicked.connect(self._on_save)
-        btn_row.addWidget(self._save_btn)
-        self._ly.addLayout(btn_row)
         self._ly.addStretch()
 
     # ── Column 1: Datos Generales ─────────────────────────────────────────────
@@ -300,5 +318,5 @@ class FichaView(QScrollArea):
 
     def _reset_save_btn(self):
         self._save_btn.setObjectName('primaryBtn')
-        self._save_btn.setText('GUARDAR REGISTRO')
+        self._save_btn.setText('GUARDAR CLIENTE')
         self._save_btn.setStyle(self._save_btn.style())

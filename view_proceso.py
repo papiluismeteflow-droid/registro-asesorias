@@ -114,23 +114,52 @@ class AudienciaCard(QFrame):
 
 # ── Main view ─────────────────────────────────────────────────────────────────
 
-class ProcesoView(QScrollArea):
+class ProcesoView(QWidget):
     record_save = pyqtSignal(dict)
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWidgetResizable(True)
         self._record: dict     = empty_record()
         self._aud_cards        = []
         self._proceso_inputs   = {}   # key -> (QLineEdit, na_btn, placeholder_frame)
         self._proceso_na       = {}   # key -> bool
 
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+
         root = QWidget()
         root.setStyleSheet(f'background: {styles.BG_DARKEST};')
         self._root_ly = QVBoxLayout(root)
-        self._root_ly.setContentsMargins(32, 28, 32, 28)
+        self._root_ly.setContentsMargins(32, 28, 32, 16)
         self._root_ly.setSpacing(24)
-        self.setWidget(root)
+        scroll.setWidget(root)
+        outer.addWidget(scroll, 1)
+
+        # Fixed footer — always visible
+        footer = QFrame()
+        footer.setStyleSheet(
+            f'QFrame {{ background: {styles.BG_DARK}; border-top: 2px solid {styles.ACCENT}; }}'
+        )
+        footer.setFixedHeight(72)
+        footer_ly = QHBoxLayout(footer)
+        footer_ly.setContentsMargins(32, 14, 32, 14)
+
+        self._save_btn = QPushButton('GUARDAR CLIENTE')
+        self._save_btn.setObjectName('primaryBtn')
+        self._save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._save_btn.setFixedHeight(44)
+        self._save_btn.setMinimumWidth(220)
+        self._save_btn.clicked.connect(self._on_save)
+
+        footer_ly.addStretch()
+        footer_ly.addWidget(self._save_btn)
+        footer_ly.addStretch()
+        outer.addWidget(footer)
 
         self._build()
 
@@ -190,17 +219,6 @@ class ProcesoView(QScrollArea):
         self._add_proceso_field(conc_ly, PROCESO_FIELDS[-1], full_width=True)
 
         self._root_ly.addWidget(conc_card)
-
-        # ── Footer ────────────────────────────────────────────────────────────
-        row = QHBoxLayout()
-        row.addStretch()
-        self._save_btn = QPushButton('GUARDAR REGISTRO')
-        self._save_btn.setObjectName('primaryBtn')
-        self._save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._save_btn.setFixedHeight(44)
-        self._save_btn.clicked.connect(self._on_save)
-        row.addWidget(self._save_btn)
-        self._root_ly.addLayout(row)
         self._root_ly.addStretch()
 
     def _build_liq_directa_banner(self) -> QFrame:
@@ -374,5 +392,5 @@ class ProcesoView(QScrollArea):
 
     def _reset_save_btn(self):
         self._save_btn.setObjectName('primaryBtn')
-        self._save_btn.setText('GUARDAR REGISTRO')
+        self._save_btn.setText('GUARDAR CLIENTE')
         self._save_btn.setStyle(self._save_btn.style())
