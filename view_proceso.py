@@ -144,6 +144,11 @@ class ProcesoView(QWidget):
         footer = QFrame()
         footer.setStyleSheet(
             f'QFrame {{ background: {styles.BG_DARK}; border-top: 2px solid {styles.ACCENT}; }}'
+            f'QPushButton#primaryBtn {{ background-color: {styles.ACCENT}; color: black; '
+            f'font-weight: 700; border: none; padding: 11px 32px; font-size: 13px; border-radius: 6px; }}'
+            f'QPushButton#primaryBtn:hover {{ background-color: {styles.ACCENT2}; }}'
+            f'QPushButton#primaryBtnSuccess {{ background-color: {styles.GREEN}; color: white; '
+            f'font-weight: 700; border: none; padding: 11px 32px; font-size: 13px; border-radius: 6px; }}'
         )
         footer.setFixedHeight(72)
         footer_ly = QHBoxLayout(footer)

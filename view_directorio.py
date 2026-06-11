@@ -138,11 +138,12 @@ class KanbanColumn(QWidget):
         h_ly.setContentsMargins(10, 8, 10, 8)
 
         dot = QLabel('●')
-        dot.setStyleSheet(f'color: {etapa["color"]}; font-size: 10px;')
+        dot.setStyleSheet(f'color: {etapa["color"]}; font-size: 10px; background: transparent;')
 
         title_lbl = QLabel(etapa['label'].upper())
         title_lbl.setStyleSheet(
-            f'color: {etapa["color"]}; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;'
+            f'color: {etapa["color"]}; font-size: 11px; font-weight: 700; '
+            f'letter-spacing: 0.5px; background: transparent;'
         )
 
         # Cards for this etapa
@@ -159,7 +160,7 @@ class KanbanColumn(QWidget):
 
         count_lbl = QLabel(str(len(etapa_records)))
         count_lbl.setStyleSheet(
-            f'color: {etapa["color"]}; font-size: 11px; font-weight: 700; opacity: 0.7;'
+            f'color: {etapa["color"]}; font-size: 11px; font-weight: 700; background: transparent;'
         )
 
         h_ly.addWidget(dot)
